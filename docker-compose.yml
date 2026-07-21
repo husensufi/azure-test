@@ -1,0 +1,12 @@
+services:
+  maf-console-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "main.py"]
+    stdin_open: true
+    tty: true
