@@ -9,6 +9,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+@dataclass(frozen=True)
+class ServiceBusSettings:
+    """Azure Service Bus configuration loaded from environment variables."""
+
+    connection_string: str
+    queue_name: str
+
+
 class ConfigurationError(RuntimeError):
     """Raised when required configuration is missing or invalid."""
 
@@ -32,6 +40,7 @@ class AppSettings:
     prompts_dir: Path
     log_file: Path
     azure_openai: AzureOpenAISettings
+    service_bus: ServiceBusSettings
 
     @classmethod
     def load(cls, env_file: Path | None = None) -> "AppSettings":
@@ -46,6 +55,8 @@ class AppSettings:
         api_key = cls._require_env("AZURE_OPENAI_API_KEY")
         deployment_name = cls._require_env("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME")
         api_version = cls._require_env("AZURE_OPENAI_API_VERSION")
+        service_bus_connection_string = cls._require_env("SERVICE_BUS_CONNECTION_STRING")
+        service_bus_queue_name = cls._require_env("SERVICE_BUS_QUEUE_NAME")
 
         logs_dir = root_dir / "logs"
         prompts_dir = root_dir / "prompts"
@@ -61,6 +72,10 @@ class AppSettings:
                 api_key=api_key,
                 deployment_name=deployment_name,
                 api_version=api_version,
+            ),
+            service_bus=ServiceBusSettings(
+                connection_string=service_bus_connection_string,
+                queue_name=service_bus_queue_name,
             ),
         )
 

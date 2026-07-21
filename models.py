@@ -16,4 +16,4 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     """Response schema for the chat endpoint."""
 
-    response: str = Field(..., description="Agent response text")
+    response: str = Field(..., description="Acknowledgement message for queued processing")

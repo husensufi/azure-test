@@ -7,11 +7,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from agents import ReviewerAgent, WriterAgent
 from api import router
 from config.logging_config import configure_logging
-from config.prompt_loader import PromptLoader
-from config.settings import AppSettings, ConfigurationError
+from config.settings import AppSettings
 
 
 @asynccontextmanager
@@ -20,20 +18,9 @@ async def lifespan(app: FastAPI):
     logger = configure_logging(settings.log_file)
     logger.info("Application startup initiated")
 
-    prompt_loader = PromptLoader(settings.prompts_dir)
-    writer_prompt = prompt_loader.load_system_prompt("writer.yaml")
-    reviewer_prompt = prompt_loader.load_system_prompt("reviewer.yaml")
-
     app.state.logger = logger
     app.state.settings = settings
-    app.state.writer_agent = WriterAgent(
-        azure_settings=settings.azure_openai,
-        system_prompt=writer_prompt,
-    )
-    app.state.reviewer_agent = ReviewerAgent(
-        azure_settings=settings.azure_openai,
-        system_prompt=reviewer_prompt,
-    )
+    app.state.service_bus_publisher = None
 
     logger.info("Application startup completed")
 
