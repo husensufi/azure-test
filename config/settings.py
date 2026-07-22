@@ -46,10 +46,21 @@ class AppSettings:
     def load(cls, env_file: Path | None = None) -> "AppSettings":
         """Load and validate settings from environment variables and optional .env file."""
         root_dir = Path(__file__).resolve().parents[1]
-        env_path = env_file or (root_dir / ".env")
+        env_candidates: list[Path] = []
 
-        if env_path.exists():
-            load_dotenv(dotenv_path=env_path)
+        if env_file is not None:
+            env_candidates.append(env_file)
+
+        env_candidates.extend(
+            [
+                root_dir / ".env",
+                Path.cwd() / ".env",
+            ]
+        )
+
+        for candidate in dict.fromkeys(env_candidates):
+            if candidate.exists():
+                load_dotenv(dotenv_path=candidate, override=False)
 
         endpoint = cls._require_env("AZURE_OPENAI_ENDPOINT")
         api_key = cls._require_env("AZURE_OPENAI_API_KEY")
